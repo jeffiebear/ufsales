@@ -187,3 +187,54 @@ class StockPicking(models.Model):
             "ufs auto-invoice: SO %s delivery %s → invoice(s) %s posted",
             order.name, self.name, ', '.join(moves.mapped('name')),
         )
+
+    # ------------------------------------------------------------------
+    # Cancelled backorders close the order out
+    # ------------------------------------------------------------------
+    # When a backorder delivery is cancelled, the sale line still asks for
+    # the undelivered quantity. Odoo bills on delivered quantity, so the
+    # order can never reach "Fully Invoiced" and sits at "Nothing to
+    # Invoice" for good. Dropping the line to what was actually delivered
+    # lets it close, and keeps sales reports, margins and commissions from
+    # counting goods that never shipped.
+
+    def action_cancel(self):
+        backorders = self.filtered(
+            lambda p: p.picking_type_code == 'outgoing'
+            and p.backorder_id and p.sale_id and p.state != 'cancel'
+        )
+        res = super().action_cancel()
+        backorders.filtered(lambda p: p.state == 'cancel').sale_id._ufs_close_short_lines()
+        return res
+
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    def _ufs_close_short_lines(self):
+        """Set each line's ordered quantity to its delivered quantity when
+        nothing is left to ship for it. Locked orders and lines that still
+        have an open stock move are left alone. Logged on the order."""
+        for order in self.filtered(lambda o: o.state == 'sale' and not o.locked):
+            changed = []
+            for line in order.order_line.filtered(
+                lambda l: not l.display_type and l.product_id.type == 'consu'
+                and not getattr(l, 'is_delivery', False)
+            ):
+                if line.product_uom_qty - line.qty_delivered <= 1e-6:
+                    continue
+                if line.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+                    continue
+                changed.append((line.product_id.display_name, line.product_uom_qty, line.qty_delivered))
+                line.product_uom_qty = line.qty_delivered
+            if changed:
+                order.message_post(body=_(
+                    "Backorder cancelled, ordered quantity set to what was delivered: %s",
+                    "; ".join("%s %s → %s" % (name, old, new) for name, old, new in changed),
+                ))
+                _logger.info("ufs close short lines: %s %s", order.name, changed)
+        return True
+
+    def action_ufs_close_short_lines(self):
+        """Public entry point (also used for the one-time cleanup)."""
+        return self._ufs_close_short_lines()
