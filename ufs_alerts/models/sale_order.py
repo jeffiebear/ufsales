@@ -138,7 +138,7 @@ class SaleOrder(models.Model):
         body = (
             "<p>The following open orders have fixed-price lines below the "
             "configured margin threshold. Review when convenient.</p>"
-            "<table style='border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:13px;'>"
+            "<table style='border-collapse:collapse;width:100%%;font-family:Arial,sans-serif;font-size:13px;'>"
             "<thead><tr style='background:#f6f5ef;text-align:left;'>"
             "<th style='padding:8px;'>Order</th>"
             "<th style='padding:8px;'>Flagged Lines</th>"
