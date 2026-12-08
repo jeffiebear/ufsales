@@ -1,0 +1,17 @@
+<odoo>
+    <record id="view_users_form_impersonate" model="ir.ui.view">
+        <field name="name">res.users.form.impersonate</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_impersonate_user"
+                        type="object"
+                        string="Impersonate"
+                        class="btn btn-primary o_impersonate_button">
+                    <attribute name="invisible">Impersonate</attribute>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
