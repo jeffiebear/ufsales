@@ -271,7 +271,7 @@ class ProductTemplate(models.Model):
             "<p>The following %s product(s) are at or below their reorder "
             "threshold. Threshold defaults to 10%% of the rolling 365-day "
             "sales volume; per-product overrides are honored.</p>"
-            "<table style='border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:13px;'>"
+            "<table style='border-collapse:collapse;width:100%%;font-family:Arial,sans-serif;font-size:13px;'>"
             "<thead><tr style='background:#f6f5ef;text-align:left;'>"
             "<th style='padding:8px;'>Product</th>"
             "<th style='padding:8px;text-align:right;'>On Hand</th>"
