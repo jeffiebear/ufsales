@@ -1,0 +1,15 @@
+<odoo>
+    <template id="impersonate_menu_item" inherit_id="web.UserMenu" name="Stop Impersonating Menu Item">
+        <xpath expr="//t[@t-if='user and user.name']" position="after">
+            <t t-if="odoo.session_info.original_uid and odoo.session_info.session_uid != odoo.session_info.original_uid">
+                <li role="presentation" class="dropdown-divider"></li>
+                <li role="presentation">
+                    <a role="menuitem" href="/stop-impersonation" class="dropdown-item text-danger">
+                        <i class="fa fa-user-secret fa-fw me-1"></i>
+                        Stop Impersonating
+                    </a>
+                </li>
+            </t>
+        </xpath>
+    </template>
+</odoo>
