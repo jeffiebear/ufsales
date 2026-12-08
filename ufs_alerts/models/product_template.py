@@ -196,8 +196,11 @@ class ProductTemplate(models.Model):
             _logger.info("UFS inventory alert: nothing flagged.")
             return
 
-        # Per-product activity (idempotent).
-        Activity = self.env['mail.activity'].sudo()
+        # Per-product activity (idempotent). Created quietly: the digest
+        # email below is the one notification, not one email per product.
+        Activity = self.env['mail.activity'].sudo().with_context(
+            mail_activity_quick_update=True,
+        )
         activity_type = self.env.ref(
             'ufs_alerts.mail_activity_data_inventory_alert',
             raise_if_not_found=False,
