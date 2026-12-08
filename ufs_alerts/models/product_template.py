@@ -109,10 +109,26 @@ class ProductTemplate(models.Model):
             )
 
     def _search_ufs_inventory_alert_active(self, operator, value):
-        """Search support so the menu filter works."""
-        if operator not in ('=', '!='):
+        """Search support so the menu filter and the nightly cron work.
+
+        Odoo 19 rewrites ``('ufs_inventory_alert_active', '=', True)`` to
+        ``'in', [True]`` before calling this method. Handling only '=' and
+        '!=' made every search return nothing, so the cron never flagged a
+        product and the digest never went out.
+        """
+        if operator in ('=', '!='):
+            want_active = bool(value) if operator == '=' else not bool(value)
+        elif operator in ('in', 'not in'):
+            wanted = {bool(v) for v in (value or [])}
+            if operator == 'not in':
+                wanted = {True, False} - wanted
+            if wanted == {True, False}:
+                return []
+            if not wanted:
+                return [('id', '=', False)]
+            want_active = wanted.pop()
+        else:
             return [('id', '=', False)]
-        want_active = bool(value) if operator == '=' else not bool(value)
         # Materialise the compute by scanning candidates.
         ICP = self.env['ir.config_parameter'].sudo()
         try:
