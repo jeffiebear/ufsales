@@ -9,3 +9,4 @@ from . import account_move
 from . import mail_template
 from . import res_config_settings
 from . import account_payment_check_stub
+from . import account_payment_register

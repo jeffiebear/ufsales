@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'UFS Customizations',
-    'version': '19.0.1.20.0',
+    'version': '19.0.1.21.0',
     'summary': 'Catch-all module for small UFS-specific tweaks to standard Odoo behavior.',
     'description': """
 UFS Customizations
@@ -33,6 +33,10 @@ Current tweaks
   On PO lines it sets the product's catalog ``list_price`` from the
   vendor cost. Admins can edit the preset list under Sales →
   Configuration → Margin Presets (or the same under Purchase).
+* **Check # on Register Payment** — when an incoming payment uses the
+  Check method, the wizard requires the check number and stores it on
+  the payment (Check # column, memo prefix) so deposits can be matched
+  to checks. See ``models/account_payment_register.py``.
 """,
     'author': 'Parameter',
     'website': 'https://parameterllc.com/',
@@ -78,6 +82,7 @@ Current tweaks
         'views/sale_margin_report_views.xml',
         'views/res_partner_views.xml',
         'views/stock_delivery_instructions_reports.xml',
+        'views/account_payment_check_number_views.xml',
     ],
     'installable': True,
     'application': False,
